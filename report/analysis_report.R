@@ -21,7 +21,8 @@ final_verion_swith <- FALSE
 ## heterogeneity analysis:
 # 0 no
 # 1 allow for enough time - sc level 
-hetero <- 1
+# 5 ethnic homogeneity
+hetero <- 5
 RI_conf_switch <- FALSE
 glob_repli <- 500
 glob_sig <- c(.025,.975) ### 5 percent conf intervals
@@ -654,9 +655,12 @@ dta$time_dif <- as.numeric(as.character(dta$today - dta$date))/30/12
 dta$time_dif[is.na(dta$time_dif)] <- 0 
 dta$time_dif2 <- dta$time_dif * dta$time_dif
 
-### uncomment for heterogeneity re: time
+
+
+### uncomment for heterogeneity re: time - this is not correct!!! subsetting should  be dependent on what hypothesis is tested
 if (hetero == 1) {
 dta <- subset(dta, (time_dif>1.5) | time_dif == 0)
+#dta$hetero_ind <- dta$time_dif>1.5
 }
 if (hetero == 2) {
 dta <- subset(dta, j9 >= 4 )
@@ -689,7 +693,13 @@ names(sc_baseline) <- c("district","sub","connected")
 dta <-  merge(dta,sc_baseline, by.x=c("district","subcounty"),by.y=c("district","sub"))
 dta <- subset(dta, connected==1 )
 }
-
+if (hetero == 5) {
+frct <- data.frame(unclass(by(dta,list(dta$clusterID) ,function( x) {1-sum((table(x$a34)/sum(table(x$a34)))^2)})))
+frct$clusterID <- rownames(frct)
+names(frct) <- c("eth_fract","clusterID")
+dta <- merge(dta,frct, by="clusterID")
+dta <- subset(dta, eth_fract < .4 )
+}
 #dta <- subset(dta, baraza.J2 == 1 | baraza.J1 == 1)
 ##both officials recall that barazas took place in treatment areas - reduces sample size by 25 percent
 #)
@@ -832,7 +842,7 @@ d_plot$x <-  factor(d_plot$x, levels=rev((c("agricuture","infrastructure","healt
 
 ### save results
 save_path <- ifelse(final_verion_swith, paste(path,"report/results/final", sep = "/"), paste(path,"report/results/", sep = "/"))
-save_path <- ifelse(hetero ==1, paste(save_path,"hetero1", sep = "/"),  ifelse(hetero ==2, paste(save_path,"hetero2", sep = "/"),   ifelse(hetero ==3, paste(save_path,"hetero3", sep = "/"),  ifelse(hetero ==4, paste(save_path,"hetero4", sep = "/"), save_path))))
+save_path <- ifelse(hetero ==1, paste(save_path,"hetero1", sep = "/"),  ifelse(hetero ==2, paste(save_path,"hetero2", sep = "/"),   ifelse(hetero ==3, paste(save_path,"hetero3", sep = "/"),  ifelse(hetero ==4, paste(save_path,"hetero4", sep = "/"),ifelse(hetero ==5, paste(save_path,"hetero5", sep = "/"),  save_path)))))
 
 save(df_ancova, file= paste(save_path,"df_ancova.Rd", sep="/"))
 save(df_averages, file= paste(save_path,"df_averages.Rd", sep="/"))
