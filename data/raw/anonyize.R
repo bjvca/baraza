@@ -122,6 +122,7 @@ hh_level <-  merge(hh_level,contributions, by="key", all.x=T)
 hh_level <- hh_level[c(2,12:15,18,19, 23:718, 724:758)]
 
 ## we need an offset for the gps coordinates
+hh_level$d80a <- NULL  # name of the youngest child under five: direct identifier, never release
 hh_level$a26a <- hh_level$a26a +rnorm(dim(hh_level)[1],0,.05)
 #for the longitudes (b)
 hh_level$a26b <- hh_level$a26b + rnorm(dim(hh_level)[1],0,.025)
